@@ -1,0 +1,30 @@
+{
+  "name": "barrio-ball",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22",
+    "npm": ">=10"
+  },
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "ci": "npm run format:check && npm run lint && npm test && npm run typecheck && npm run build",
+    "db:test": "npm run build --workspace @barrioball/api && node scripts/run-database-tests.mjs",
+    "postinstall": "npm run db:generate --workspace @barrioball/api",
+    "format": "prettier --write \"apps/**/*.{js,mjs,ts,tsx,json}\" \"packages/**/*.{js,mjs,ts,tsx,json}\" \"scripts/**/*.mjs\" \"tests/**/*.mjs\" \"package.json\" \"tsconfig.base.json\" \".prettierrc.json\" \".github/**/*.yml\"",
+    "format:check": "prettier --check \"apps/**/*.{js,mjs,ts,tsx,json}\" \"packages/**/*.{js,mjs,ts,tsx,json}\" \"scripts/**/*.mjs\" \"tests/**/*.mjs\" \"package.json\" \"tsconfig.base.json\" \".prettierrc.json\" \".github/**/*.yml\"",
+    "lint": "node scripts/check-architecture.mjs",
+    "test": "npm run build --workspace @barrioball/api && node --test",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "prettier": "^3.10.1",
+    "typescript": "^5.9.3"
+  }
+}

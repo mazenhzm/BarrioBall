@@ -1,0 +1,9 @@
+node_modules
+dist
+apps/api/src/generated/prisma
+coverage
+.expo
+*.tsbuildinfo
+.env
+.env.*
+!.env.example

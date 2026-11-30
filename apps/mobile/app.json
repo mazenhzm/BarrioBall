@@ -1,0 +1,10 @@
+{
+  "expo": {
+    "name": "Barrio Ball",
+    "slug": "barrio-ball",
+    "scheme": "barrioball",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "plugins": ["expo-router"]
+  }
+}

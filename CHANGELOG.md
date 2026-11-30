@@ -1,0 +1,109 @@
+# Changelog
+
+## 2026-11-30
+
+- Implemented P5 team and membership APIs, transactional role/request workflows, archive-preserving membership behavior, and Arabic RTL mobile team browsing/management. `npm run ci` passed with 20 tests passing and 6 PostgreSQL tests skipped; the P5 migration and concurrency cases remain unverified without `TEST_DATABASE_URL`.
+- Recorded the owner's P5 decision that team archiving preserves active memberships and counts them toward the five-team limit.
+- Added the P0 product decision register and recorded unresolved decisions as PROPOSED or BLOCKED; no owner approval was inferred.
+- Documented the MVP release-gate sequence from the PRD.
+- Updated project status and documentation links. No application features were implemented.
+- Established the npm workspace with Expo, NestJS, admin, and contracts placeholders; added architecture boundary checks and CI configuration.
+- Verified `npm ci`, `npm run ci`, the Expo dependency compatibility check, and the API `/health` smoke test (HTTP 200).
+- Recorded 3 moderate `minimatch` advisories in the Expo dependency tree; the available forced fix downgrades Expo and was not applied.
+- Owner approved the six baseline match formats for MVP; this does not approve roster sizes or substitute limits.
+- Owner approved that the announced count for each format includes the goalkeeper; roster and substitute limits remain unresolved.
+- Owner approved the 5-a-side roster limit: 5 on-field players including the goalkeeper plus up to 3 substitutes per side.
+- Owner approved the 6-a-side roster limit: 6 on-field players including the goalkeeper plus up to 4 substitutes per side.
+- Owner approved the 7-a-side roster limit: 7 on-field players including the goalkeeper plus up to 3 substitutes per side.
+- Owner approved the 8-a-side roster limit: 8 on-field players including the goalkeeper plus up to 2 substitutes per side.
+- Owner approved the 9-a-side roster limit: 9 on-field players including the goalkeeper plus up to 3 substitutes per side.
+- Owner approved the 11-a-side roster limit: 11 on-field players including the goalkeeper plus up to 4 substitutes per side.
+- Owner approved player re-entry after substitution in every approved format; per-match substitution-event limits remain unresolved.
+- Owner approved unlimited substitution events per side/match in every approved format; registered substitute counts remain governed by roster limits.
+- Owner approved that match duration means total scheduled elapsed time, including any break; exact values remain unresolved.
+- Owner approved elapsed match-event time from match start, including any break.
+- Owner approved one continuous period with no scheduled inter-period break for all approved formats; exact duration values remain unresolved.
+- Owner approved a total scheduled duration of 90 minutes for 5-a-side; durations for other formats remain unresolved.
+- Owner approved a total scheduled duration of 90 minutes for 6-a-side; durations for other formats remain unresolved.
+- Owner approved a total scheduled duration of 90 minutes for 7-a-side; durations for other formats remain unresolved.
+- Owner approved a total scheduled duration of 90 minutes for 8-a-side; durations for other formats remain unresolved.
+- Owner approved a total scheduled duration of 90 minutes for 9-a-side; 11-a-side duration remains unresolved.
+- Owner approved a total scheduled duration of 90 minutes for 11-a-side; all six MVP formats now have approved durations.
+- Owner approved locking match rosters at match start; emergency post-lock changes require an authorized, audited override.
+- Owner approved allowing booking cancellation up to 24 hours before the reserved slot starts; refund, grace-period, and no-show policies remain unresolved.
+- Owner approved a full refund for customer cancellations made within the permitted booking cancellation window; grace-period and no-show policies remain unresolved.
+- Owner approved a zero-minute booking grace period; no-show determination and consequences remain unresolved.
+- Owner approved the field owner/manager as the party recording booking no-shows; verification requirements and consequences remain unresolved.
+- Owner approved the field owner/manager's direct confirmation of nonattendance as sufficient to record a no-show; booking-state/slot handling and financial consequences remain unresolved.
+- Owner approved no refund for prepaid bookings recorded as no-show; booking status and slot handling after no-show remain unresolved.
+- Owner approved keeping the slot reserved until its scheduled end after a booking is recorded as no-show.
+- Owner approved immediately reserving a slot when an open challenge is published, linked to its fill deadline; the unfilled-deadline outcome remains unresolved.
+- Owner approved automatically expiring an unfilled open challenge at its fill deadline and immediately releasing its reserved slot.
+- Owner approved format-specific minimum individual-side rosters of 5+1, 6+1, 7+2, 8+2, 9+3, and 11+4 (on-field players + substitutes respectively).
+- Owner approved individual-side maximums equal to the match roster caps: 8, 10, 10, 10, 12, and 15 for 5-, 6-, 7-, 8-, 9-, and 11-a-side respectively.
+- Owner approved automatically completing an individual side as soon as its minimum participant count is reached, without organizer/admin approval.
+- Owner approved persistent individual-side identities across matches with team-level result/point aggregation; identity ownership, lifetime, reuse, and archival remain unresolved.
+- Owner approved platform administrators as managers of persistent individual-side identities; lifetime, reuse, and archival remain unresolved.
+- Owner approved ending individual-side identity activity at the end of a season/period; the exact boundary and post-season history/reuse rules remain unresolved.
+- Owner approved calendar-year activity for individual-side identities, using the Asia/Aden business timezone; post-season history and reuse remain unresolved.
+- Owner approved creating a new individual-side identity record each calendar year and retaining prior-year identities as historical records without reuse.
+- Owner approved a maximum of five active team memberships per player.
+- Owner approved vice-captain permissions for join requests, member removal/suspension, team booking/challenges, and team profile/roster management; appointing another vice-captain and all unlisted actions are prohibited.
+- Owner approved team points: win +10, draw +5, loss 0.
+- Owner approved player match-result points: win +4, draw +2, loss 0; Player of the Match bonus remains proposed and unapproved.
+- Owner approved a +2 additional-point bonus for Player of the Match; eligibility for a losing-side winner remains undecided.
+- Owner approved that a Player of the Match on the losing side does not receive the +2 bonus.
+- Owner approved team performance order: monthly points, goal difference, wins, then goals for, with higher values first; exact ties remain unresolved.
+- Owner approved sharing the same team-performance rank for exact ties, with following ranks skipped by the number of tied teams.
+- Owner approved selecting Team of the Month using monthly points, goal difference, wins, then goals for, higher values first.
+- Owner approved selecting Player of the Month by the highest player-point total from approved matches in the Asia/Aden calendar month.
+- Owner approved Top Scorer by the highest number of credited goals in approved matches in the Asia/Aden calendar month.
+- Owner approved shared Player of the Month/Top Scorer awards for tied players and a decisive match for a two-team Team of the Month tie; decisive-match rules and 3+ team ties remain unresolved.
+- Owner approved the platform administrator selecting a supported MVP format for a Team of the Month decisive match; match accounting and 3+ team ties remain unresolved.
+- Owner approved counting the Team of the Month decisive match as a regular match for points and all statistics in the period played; draw resolution and 3+ team ties remain unresolved.
+- Owner approved a penalty shootout after a drawn decisive match to determine the Team of the Month award winner; shootout accounting and 3+ team ties remain unresolved.
+- Owner approved a decisive-match shootout winner becoming the official winner and the match changing from draw to win/loss for approved point awards; shootout goal-stat treatment remains unresolved.
+- Owner approved counting shootout goals in ordinary team/player goal statistics, goal difference, goals for, and Top Scorer totals.
+- Owner approved using knockout decisive matches for ties among three or more teams for Team of the Month; pairing/byes and knockout-stage draw handling remain unresolved.
+- Owner approved the three-team Team of the Month tie sequence: two teams play first, the winner advances to the final, the loser plays the third team, and that match's winner advances to the final; 4+ team brackets remain unresolved.
+- Owner approved successive knockout rounds for four or more teams tied for Team of the Month, with winners advancing until the final; bye assignment for odd counts remains unresolved.
+- Owner approved round-robin groups with no byes for odd counts greater than three, while even counts use knockout rounds; group ranking and remaining-tie handling remain unresolved.
+- Owner approved ranking odd-count Team of the Month groups by group points, goal difference, wins, then goals for, highest first; exact ties remain unresolved.
+- Owner approved awarding Team of the Month to all teams tied at the top after odd-count group ranking criteria.
+- Owner approved that a player may self-register as a referee and hold both roles; role activation/review and match assignment remain unresolved.
+- Owner approved immediate referee-role activation on player self-registration without review or qualification checks.
+- Owner approved registered referees selecting/accepting available matches themselves; acceptance assigns them to that match.
+- Owner approved referee compensation of YER 500 per match; payer and settlement method/timing remain unresolved.
+- Owner approved the platform as payer of the YER 500 per match referee compensation; settlement method/timing remain unresolved.
+- Owner approved daily transfers of referee compensation to the referee's account; account type/transfer method and cancellation/dispute effects remain unresolved.
+- Owner approved daily referee payouts to an electronic wallet/payment account; provider selection and cancellation/dispute effects remain unresolved.
+- Owner approved allowing referees to cancel accepted assignments up to 24 hours before match start; late cancellation, replacement, and compensation effects remain unresolved.
+- Owner approved allowing a platform administrator to cancel and reassign a referee after the 24-hour cutoff in an emergency, with an audit record; compensation eligibility remains unresolved.
+- Owner approved paying YER 500 only to the referee who actually officiates; canceled/replaced or absent referees are not paid.
+- Owner approved allowing either participating team's captain to open a dispute after the match; filing deadline and adjudication/outcomes remain unresolved.
+- Owner approved a 24-hour-after-match-end dispute filing window for participating team captains; adjudication and outcomes remain unresolved.
+- Owner approved platform administrators as the decision-maker for referee/match disputes; permitted outcomes and correction workflow remain unresolved.
+- Owner canceled the match/referee dispute-submission feature; prior approvals for captain reports, a 24-hour window, and admin adjudication are superseded. The dispute endpoint, `disputed` match status, and admin workflow are out of MVP scope.
+- Owner approved that all ages may register and play; applicable guardian-consent, safeguarding, and age-related data requirements remain subject to legal review.
+- Owner approved including online payments in MVP alongside cash; provider, settlement, fees, and legal/commercial readiness remain unresolved.
+- Owner approved Jaib as the online payment provider; settlement, fees, provider contract/API availability, and legal/commercial readiness remain unresolved.
+- Owner approved the platform receiving booking payments, deducting commission, and transferring net proceeds to the field account; rate, fees, timing, and legal/provider readiness remain unresolved.
+- Owner approved a fixed commission of YER 100 per booking; provider fees, settlement timing, and legal/provider readiness remain unresolved.
+- Owner confirmed transfers to the field are free; payment-processing fees and who bears them, settlement timing, and legal/provider readiness remain unresolved.
+- Owner decided the platform bears any payment-processing fees; actual fees, settlement timing, and legal/provider readiness remain unresolved.
+- Owner approved settling net field proceeds when the referee records the match as started; actual processing fees and legal/provider readiness remain unresolved.
+- Owner approved automatic transfer of net field proceeds when the referee records the match as started; actual processing fees and legal/provider readiness remain unresolved.
+- Owner confirmed the official Jaib payment-processing fee schedule is currently unavailable; online-payment implementation remains blocked pending the official schedule and provider/legal readiness.
+- Owner confirmed Jaib contract/API materials are currently unavailable; online-payment implementation remains blocked pending official provider materials and legal readiness.
+- Owner confirmed legal review for minors has not been completed; all-age product eligibility remains approved separately, and safeguards/data handling remain blocked pending review.
+- Owner deferred admin web framework selection until the administration UI phase; it does not block P2 domain/database decisions.
+- Began the owner-authorized P2 foundation: implemented core identity, team, field, slot, booking, match, and roster models without adding unresolved age/guardian or payment/provider schema.
+- Added PostgreSQL migration constraints, domain tests, and a booking repository adapter; Prisma 7.10.1 schema validation, client generation, and full CI passed.
+- PostgreSQL migration application remains unverified because no dedicated `_test` database is configured; the database integration test was skipped.
+- `npm audit` still reports a high-severity `effect` advisory pinned by Prisma 7.10.1 config and 3 moderate Expo-tree `minimatch` advisories; no forced major-version downgrades were applied.
+- Owner selected phone-number/password registration and login for P3; contact verification remains development/test-only until a production provider is approved and configured.
+- Implemented P3 authentication persistence, password hashing, access/refresh token lifecycle, verification challenges, rate limits, guards, role/ownership policies, and mobile SecureStore integration. No real messaging provider was connected.
+- P3 `npm run ci` passed with 15 tests passing, 0 failing, and 2 PostgreSQL tests skipped. Typechecks passed; authentication PostgreSQL migration/integration remains unverified because `TEST_DATABASE_URL` is unset.
+- Implemented P4 public player profiles and owner-scoped edits for display name, avatar URL, city, preferred position, and public bio, reusing the existing Prisma profile table.
+- Added Arabic RTL mobile screens for own-profile editing and public-profile viewing; profile responses exclude phone/security data, and unsourced statistics/achievements/levels are omitted.
+- P4 `npm run ci` passed with 17 tests passing, 0 failing, and 3 PostgreSQL tests skipped. Workspace typechecks and Android export passed; profile PostgreSQL persistence remains unverified because `TEST_DATABASE_URL` is unset.
