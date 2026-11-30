@@ -1,6 +1,7 @@
 export const AUTH_ROLES = [
   'PLAYER',
   'REFEREE',
+  'FIELD_OWNER',
   'PLATFORM_ADMIN',
   'FINANCE_REVIEWER',
 ] as const;

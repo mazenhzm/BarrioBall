@@ -15,6 +15,7 @@ enum AccountStatus {
 enum UserRoleType {
   PLAYER
   REFEREE
+  FIELD_OWNER
   PLATFORM_ADMIN
   FINANCE_REVIEWER
 }
@@ -113,6 +114,7 @@ model User {
   ownedFields          Field[]                        @relation("FieldOwner")
   memberships          TeamMembership[]
   bookings             Booking[]                      @relation("BookingRequester")
+  bookingEvents        BookingEvent[]                 @relation("BookingEventActor")
   refereedMatches      Match[]                        @relation("MatchReferee")
   matchRosters         MatchRoster[]
   rosterAuditChanges   MatchRosterAudit[]             @relation("MatchRosterAuditActor")
@@ -187,22 +189,22 @@ model ContactVerificationChallenge {
 }
 
 model Team {
-  id                 String           @id @default(uuid()) @db.Uuid
-  name               String           @db.VarChar(100)
-  slug               String           @unique @db.VarChar(120)
-  city               String?          @db.VarChar(80)
-  status             TeamStatus       @default(ACTIVE)
-  createdByUserId    String           @map("created_by_user_id") @db.Uuid
-  homeFieldId        String?          @map("home_field_id") @db.Uuid
-  createdAt          DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt          DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
-  createdBy          User             @relation("TeamCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
-  homeField          Field?           @relation("TeamHomeField", fields: [homeFieldId], references: [id], onDelete: Restrict)
+  id                 String            @id @default(uuid()) @db.Uuid
+  name               String            @db.VarChar(100)
+  slug               String            @unique @db.VarChar(120)
+  city               String?           @db.VarChar(80)
+  status             TeamStatus        @default(ACTIVE)
+  createdByUserId    String            @map("created_by_user_id") @db.Uuid
+  homeFieldId        String?           @map("home_field_id") @db.Uuid
+  createdAt          DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+  createdBy          User              @relation("TeamCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  homeField          Field?            @relation("TeamHomeField", fields: [homeFieldId], references: [id], onDelete: Restrict)
   memberships        TeamMembership[]
   joinRequests       TeamJoinRequest[]
   bookings           Booking[]
   matchSides         MatchSide[]
-  representedRosters MatchRoster[]    @relation("RepresentedTeam")
+  representedRosters MatchRoster[]     @relation("RepresentedTeam")
 
   @@index([status, name])
   @@map("teams")
@@ -227,16 +229,16 @@ model TeamMembership {
 }
 
 model TeamJoinRequest {
-  id                 String                 @id @default(uuid()) @db.Uuid
-  teamId             String                 @map("team_id") @db.Uuid
-  userId             String                 @map("user_id") @db.Uuid
-  status             TeamJoinRequestStatus  @default(PENDING)
-  requestedAt        DateTime               @default(now()) @map("requested_at") @db.Timestamptz(6)
-  respondedAt        DateTime?              @map("responded_at") @db.Timestamptz(6)
-  respondedByUserId  String?                @map("responded_by_user_id") @db.Uuid
-  team               Team                   @relation(fields: [teamId], references: [id], onDelete: Restrict)
-  user               User                   @relation("TeamJoinRequestRequester", fields: [userId], references: [id], onDelete: Restrict)
-  respondedBy        User?                  @relation("TeamJoinRequestReviewer", fields: [respondedByUserId], references: [id], onDelete: Restrict)
+  id                String                @id @default(uuid()) @db.Uuid
+  teamId            String                @map("team_id") @db.Uuid
+  userId            String                @map("user_id") @db.Uuid
+  status            TeamJoinRequestStatus @default(PENDING)
+  requestedAt       DateTime              @default(now()) @map("requested_at") @db.Timestamptz(6)
+  respondedAt       DateTime?             @map("responded_at") @db.Timestamptz(6)
+  respondedByUserId String?               @map("responded_by_user_id") @db.Uuid
+  team              Team                  @relation(fields: [teamId], references: [id], onDelete: Restrict)
+  user              User                  @relation("TeamJoinRequestRequester", fields: [userId], references: [id], onDelete: Restrict)
+  respondedBy       User?                 @relation("TeamJoinRequestReviewer", fields: [respondedByUserId], references: [id], onDelete: Restrict)
 
   @@index([teamId, status, requestedAt])
   @@index([userId, status, requestedAt])
@@ -244,32 +246,65 @@ model TeamJoinRequest {
 }
 
 model Field {
-  id          String        @id @default(uuid()) @db.Uuid
-  ownerUserId String        @map("owner_user_id") @db.Uuid
-  name        String        @db.VarChar(120)
-  address     String        @db.VarChar(500)
-  latitude    Decimal?      @db.Decimal(9, 6)
-  longitude   Decimal?      @db.Decimal(9, 6)
-  status      FieldStatus   @default(PENDING)
-  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
-  owner       User          @relation("FieldOwner", fields: [ownerUserId], references: [id], onDelete: Restrict)
-  homeTeams   Team[]        @relation("TeamHomeField")
+  id          String          @id @default(uuid()) @db.Uuid
+  ownerUserId String          @map("owner_user_id") @db.Uuid
+  name        String          @db.VarChar(120)
+  address     String          @db.VarChar(500)
+  city        String?         @db.VarChar(80)
+  description String?         @db.VarChar(1000)
+  latitude    Decimal?        @db.Decimal(9, 6)
+  longitude   Decimal?        @db.Decimal(9, 6)
+  status      FieldStatus     @default(PENDING)
+  createdAt   DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
+  owner       User            @relation("FieldOwner", fields: [ownerUserId], references: [id], onDelete: Restrict)
+  homeTeams   Team[]          @relation("TeamHomeField")
   formats     FieldFormat[]
+  schedules   FieldSchedule[]
+  closures    FieldClosure[]
 
   @@index([ownerUserId, status])
   @@map("fields")
 }
 
 model FieldFormat {
-  fieldId String      @map("field_id") @db.Uuid
-  format  MatchFormat
-  field   Field       @relation(fields: [fieldId], references: [id], onDelete: Restrict)
-  slots   FieldSlot[]
-  matches Match[]
+  fieldId          String      @map("field_id") @db.Uuid
+  format           MatchFormat
+  priceAmountMinor BigInt      @map("price_amount_minor")
+  currency         String      @default("YER") @db.Char(3)
+  isActive         Boolean     @default(true) @map("is_active")
+  field            Field       @relation(fields: [fieldId], references: [id], onDelete: Restrict)
+  slots            FieldSlot[]
+  matches          Match[]
 
   @@id([fieldId, format])
   @@map("field_formats")
+}
+
+model FieldSchedule {
+  id       String   @id @default(uuid()) @db.Uuid
+  fieldId  String   @map("field_id") @db.Uuid
+  weekday  Int
+  opensAt  DateTime @map("opens_at") @db.Time(0)
+  closesAt DateTime @map("closes_at") @db.Time(0)
+  field    Field    @relation(fields: [fieldId], references: [id], onDelete: Restrict)
+
+  @@unique([fieldId, weekday, opensAt])
+  @@index([fieldId, weekday])
+  @@map("field_schedules")
+}
+
+model FieldClosure {
+  id        String   @id @default(uuid()) @db.Uuid
+  fieldId   String   @map("field_id") @db.Uuid
+  startsAt  DateTime @map("starts_at") @db.Timestamptz(6)
+  endsAt    DateTime @map("ends_at") @db.Timestamptz(6)
+  reason    String?  @db.VarChar(500)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  field     Field    @relation(fields: [fieldId], references: [id], onDelete: Restrict)
+
+  @@index([fieldId, startsAt, endsAt])
+  @@map("field_closures")
 }
 
 model FieldSlot {
@@ -287,29 +322,47 @@ model FieldSlot {
   fieldFormat      FieldFormat     @relation(fields: [fieldId, format], references: [fieldId, format], onDelete: Restrict)
   bookings         Booking[]
 
+  @@unique([fieldId, format, startsAt])
   @@index([fieldId, startsAt])
   @@map("field_slots")
 }
 
 model Booking {
-  id               String        @id @default(uuid()) @db.Uuid
-  slotId           String        @map("slot_id") @db.Uuid
-  bookedByUserId   String        @map("booked_by_user_id") @db.Uuid
-  teamId           String?       @map("team_id") @db.Uuid
-  status           BookingStatus @default(REQUESTED)
-  holdExpiresAt    DateTime?     @map("hold_expires_at") @db.Timestamptz(6)
-  priceAmountMinor BigInt        @map("price_amount_minor")
-  currency         String        @default("YER") @db.Char(3)
-  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt        DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
-  slot             FieldSlot     @relation(fields: [slotId], references: [id], onDelete: Restrict)
-  bookedBy         User          @relation("BookingRequester", fields: [bookedByUserId], references: [id], onDelete: Restrict)
-  team             Team?         @relation(fields: [teamId], references: [id], onDelete: Restrict)
+  id               String         @id @default(uuid()) @db.Uuid
+  slotId           String         @map("slot_id") @db.Uuid
+  bookedByUserId   String         @map("booked_by_user_id") @db.Uuid
+  teamId           String?        @map("team_id") @db.Uuid
+  status           BookingStatus  @default(REQUESTED)
+  holdExpiresAt    DateTime?      @map("hold_expires_at") @db.Timestamptz(6)
+  priceAmountMinor BigInt         @map("price_amount_minor")
+  currency         String         @default("YER") @db.Char(3)
+  idempotencyKey   String?        @map("idempotency_key") @db.VarChar(128)
+  createdAt        DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+  slot             FieldSlot      @relation(fields: [slotId], references: [id], onDelete: Restrict)
+  bookedBy         User           @relation("BookingRequester", fields: [bookedByUserId], references: [id], onDelete: Restrict)
+  team             Team?          @relation(fields: [teamId], references: [id], onDelete: Restrict)
   match            Match?
+  events           BookingEvent[]
 
+  @@unique([bookedByUserId, idempotencyKey], map: "bookings_requester_idempotency_key_key")
   @@index([bookedByUserId, status])
   @@index([teamId, status])
   @@map("bookings")
+}
+
+model BookingEvent {
+  id          String         @id @default(uuid()) @db.Uuid
+  bookingId   String         @map("booking_id") @db.Uuid
+  actorUserId String?        @map("actor_user_id") @db.Uuid
+  fromStatus  BookingStatus? @map("from_status")
+  toStatus    BookingStatus  @map("to_status")
+  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  booking     Booking        @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  actor       User?          @relation("BookingEventActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([bookingId, createdAt])
+  @@map("booking_events")
 }
 
 model Match {

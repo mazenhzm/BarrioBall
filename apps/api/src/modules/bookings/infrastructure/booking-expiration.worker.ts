@@ -26,11 +26,10 @@ export class BookingExpirationWorker implements OnModuleInit, OnModuleDestroy {
     }, EXPIRATION_INTERVAL_MS);
   }
 
-  async onModuleDestroy(): Promise<void> {
+  onModuleDestroy(): void {
     if (this.interval !== undefined) {
       clearInterval(this.interval);
     }
-    await this.prisma.$disconnect();
   }
 
   async expireExpiredHolds(): Promise<number> {

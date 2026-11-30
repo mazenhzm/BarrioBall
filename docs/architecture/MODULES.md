@@ -5,9 +5,9 @@
 | Identity | users, sessions, verification | team business rules |
 | Players | public profile and player preferences | match score |
 | Teams | teams, memberships, join requests | match roster history |
-| Fields | field profile and schedules | booking confirmation |
-| Availability | slot generation and availability | payment reconciliation |
-| Bookings | reservation lifecycle and conflict prevention | team membership |
+| Fields | field profile, owner verification inputs, formats/pricing, schedules, closures | booking confirmation |
+| Availability | Asia/Aden slot generation, UTC slot persistence, price snapshots, availability queries | payment reconciliation |
+| Bookings | reservation lifecycle, idempotency, history, and conflict prevention | team membership and payment processing |
 | Challenges | challenge lifecycle and side claims | final match statistics |
 | Matches | match lifecycle and roster snapshots | wallet provider credentials |
 | Referee | assignment and referee permissions | user role administration |

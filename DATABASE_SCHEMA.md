@@ -10,6 +10,22 @@ Approved invariants represented in the P2 schema and migration include a five-ac
 
 The original sections below describe planned future areas; consult the Prisma schema and migrations for the exact implemented baseline. Prisma schema validation and client generation pass; PostgreSQL application of the migration is still pending a dedicated test database.
 
+## P6 fields and availability implementation
+
+The P6 Prisma schema adds the global `FIELD_OWNER` role, field city/description, priced and activatable format rows, recurring weekly windows, UTC closures, and a unique `(field_id, format, starts_at)` field-slot key. A contact-verified user receives `FIELD_OWNER` when registering a field; new fields remain `PENDING` until a platform administrator verifies them. Public field discovery and availability return active fields only.
+
+Weekly schedule `opens_at`/`closes_at` values are local wall-clock `TIME` values interpreted in `Asia/Aden` (weekday 0 is Sunday). Closures and generated slot timestamps use UTC `timestamptz`. Slot generation follows the approved 90-minute duration for every supported match format, omits any slot that crosses a closure or does not fit fully inside its schedule window, and persists the current YER minor-unit price as a slot snapshot. Existing generated slot prices are not rewritten when a field's listed price changes.
+
+P6 added a migration and PostgreSQL integration test. Client generation and TypeScript checks are verifiable without a database; migration application and persistence behavior remain unverified until the dedicated `_test` PostgreSQL database is configured.
+
+## P7 booking engine implementation
+
+Bookings store the selected slot's price and currency snapshot and an optional requester-scoped idempotency key. New API reservations always start as `HELD`; the existing database trigger assigns the three-hour expiry. The P7 migration adds a unique `(booked_by_user_id, idempotency_key)` index and a `booking_events` table. A database trigger appends the initial status and each subsequent status transition, recording the authenticated actor where available and leaving system expirations unattributed.
+
+The existing partial unique index and PostgreSQL overlap trigger protect active reservations. Team reservations require the active team captain. P7 does not add a cash payment method, payment intent, checkout, or provider integration; payment processing remains gated for P14.
+
+The P7 migration and PostgreSQL integration/concurrency test are present. Their runtime behavior remains unverified until `TEST_DATABASE_URL` points to a dedicated database ending in `_test`.
+
 ## Identity
 - `users`: id, phone/email, display_name, status, created_at.
 - `user_roles`: user_id, role, scope_type, scope_id.
@@ -23,14 +39,13 @@ The original sections below describe planned future areas; consult the Prisma sc
 - `team_invites`: id, team_id, invited_user_id, token_hash, expires_at, status.
 
 ## Fields and availability
-- `fields`: id, owner_user_id, name, address, latitude, longitude, status.
-- `field_formats`: field_id, format.
-- `field_pricing`: field_id, format, amount_minor, currency, effective_from.
-- `field_schedules`: field_id, weekday, opens_at, closes_at, slot_duration_minutes.
-- `field_closures`: field_id, starts_at, ends_at, reason.
-- `field_slots`: id, field_id, starts_at, ends_at, price_snapshot, status, version.
-- `bookings`: id, slot_id, booked_by, team_id nullable, match_id nullable, status, payment_method, created_at.
-- `booking_events`: booking_id, event_type, actor_id, payload, created_at.
+- `fields`: id, owner_user_id, name, address, city, description, coordinates, status.
+- `field_formats`: field_id, format, price_amount_minor, currency, is_active.
+- `field_schedules`: id, field_id, weekday, opens_at, closes_at; wall-clock values use Asia/Aden.
+- `field_closures`: id, field_id, UTC starts_at/ends_at, reason.
+- `field_slots`: id, field_id, format, UTC starts_at/ends_at, price_amount_minor/currency snapshot, status, version.
+- `bookings`: id, slot_id, booked_by_user_id, team_id nullable, status, hold_expires_at, price/currency snapshot, idempotency_key nullable, created_at.
+- `booking_events`: id, booking_id, actor_user_id nullable, from_status nullable, to_status, created_at.
 
 ## Challenges and matches
 - `challenges`: id, field_id, slot_id, creator_id, format, status, fill_deadline.
@@ -67,6 +82,6 @@ The original sections below describe planned future areas; consult the Prisma sc
 - Unique active membership per user/team.
 - Unique external payment reference per provider where present.
 - Idempotency key unique within operation scope.
-- Prevent overlapping slot reservations using DB-level constraint or fixed-slot uniqueness.
+- Prevent overlapping slot reservations using the PostgreSQL trigger and partial unique active-slot index.
 - Foreign keys preserve historical records; use archive/status rather than destructive cascades.
 - Avoid storing calculated rankings as the only source of truth.

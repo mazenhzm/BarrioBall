@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import test from 'node:test';
 import { Booking } from '../apps/api/src/modules/bookings/domain/booking.entity.ts';
-import { PrismaBookingRepository } from '../apps/api/src/modules/bookings/infrastructure/prisma-booking.repository.ts';
+import { PrismaBookingRepository } from '../apps/api/dist/modules/bookings/infrastructure/prisma-booking.repository.js';
 import { expireBookingHolds } from '../apps/api/src/modules/bookings/infrastructure/expire-booking-holds.ts';
 import { withAdminRosterOverride } from '../apps/api/src/modules/matches/infrastructure/admin-roster-override.ts';
 import { transferTeamCaptain } from '../apps/api/src/modules/teams/infrastructure/team-captain-transfer.ts';

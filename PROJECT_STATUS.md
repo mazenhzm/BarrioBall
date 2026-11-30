@@ -1,8 +1,8 @@
 # Project Status
 
 Last updated: 2026-11-30
-Current phase: P5 — Teams and membership implementation complete; PostgreSQL verification pending.
-Overall status: P5 API/mobile implementation, unit checks, and workspace CI are verified. PostgreSQL migration, persistence, and concurrency checks remain unverified because no dedicated `_test` database is configured; P2-P4 PostgreSQL verification also remains pending.
+Current phase: P7 — Atomic booking engine implementation complete; PostgreSQL verification pending.
+Overall status: P7 API implementation, unit tests, and workspace CI are verified. P7 migration and PostgreSQL persistence/concurrency checks remain unverified because no dedicated `_test` database is configured; P2-P6 PostgreSQL verification also remains pending.
 
 ## Completed
 
@@ -28,6 +28,13 @@ Overall status: P5 API/mobile implementation, unit checks, and workspace CI are 
 - P5 team domain, repository port, transactional Prisma repository, API endpoints, and team-join-request migration implemented. Creation, public pages, join/decision flows, membership status changes, vice-captain management, captain transfer/succession, leaving, and archiving are supported.
 - P5 mobile team browsing and management screen is available at `/teams` with Arabic RTL text. Public member DTOs contain active member IDs, display names, and roles; private account/security fields are excluded.
 - P5 `npm run ci` passed: 20 tests passed, 0 failed, and 6 PostgreSQL tests skipped. Formatting, architecture checks, API/mobile typechecks, and Android export passed. The P5 migration and PostgreSQL concurrency tests were not run because `TEST_DATABASE_URL` is unset.
+- P6 field APIs implement contact-verified owner onboarding, `FIELD_OWNER` access, an admin review queue/status verification, profiles, supported formats and YER pricing, weekly schedules, closures, and availability queries. New fields start `PENDING`; public field discovery/availability requires `ACTIVE`.
+- P6 slot generation interprets recurring windows in `Asia/Aden`, stores slot/closure instants in UTC, uses the approved 90-minute duration, skips closures and incomplete windows, and preserves each generated slot's YER price snapshot when listed pricing changes. No online payment workflow was added.
+- P6 unit tests cover timezone conversion, schedule duration, closure filtering, price snapshots, validation, and role metadata. Final `npm run ci` passed: 25 tests passed, 0 failed, and 7 PostgreSQL integration tests skipped. The new field migration and DB integration test remain unverified because `TEST_DATABASE_URL` is unset.
+- P7 booking APIs create three-hour HELD reservations from server-validated open slots, snapshot slot price/currency, enforce requester idempotency, and provide confirmation, cancellation, booking access, and status history. Team reservations require the active captain; only finance reviewers/platform admins can confirm after independent payment verification.
+- P7 adds a booking-history trigger and retains database unique-slot/overlap protections. The PostgreSQL migration and simultaneous-booking/expired-hold integration test are present but were not executed because `TEST_DATABASE_URL` is unset.
+- P7 follows the electronic-payment-only product rule; cash-at-field is excluded. Payment intents, checkout/provider integration, and refund processing remain outside P7 and gated for P14.
+- P7 `npm run ci` passed: 27 tests passed, 0 failed, and 8 PostgreSQL integration tests skipped. Formatting, architecture checks, typechecks, and workspace builds passed.
 
 ## Pending owner decisions
 
@@ -41,7 +48,7 @@ The six MVP match formats, goalkeeper counting, roster limits, substitution rule
 ## Known issues and risks
 
 - `npm audit` reports a high-severity advisory in `effect@3.20.0`, pinned by Prisma 7.10.1's config dependency, and 3 moderate `minimatch` advisories through `@expo/fingerprint` and Expo. The suggested forced fixes downgrade Prisma/Expo; neither downgrade was applied. Reassess when compatible upstream fixes are available.
-- P2-P5 migrations and PostgreSQL repository/integration/concurrency behavior remain unverified until a dedicated PostgreSQL database ending in `_test` is available.
+- P2-P7 migrations and PostgreSQL repository/integration/concurrency behavior remain unverified until a dedicated PostgreSQL database ending in `_test` is available.
 - Authentication rate limiting is process-local; use a shared limiter before multi-instance production deployment.
 
 ## Phase tracking
@@ -52,19 +59,21 @@ The six MVP match formats, goalkeeper counting, roster limits, substitution rule
 - [ ] P3 Authentication and authorization (implementation/CI complete; PostgreSQL verification pending)
 - [ ] P4 Player profiles (implementation/CI complete; PostgreSQL verification pending)
 - [ ] P5 Teams and membership (implementation/CI complete; PostgreSQL migration and concurrency verification pending)
-- [ ] P6 Fields and availability
-- [ ] P7 Booking engine
+- [x] P6 Fields and availability (API/CI complete; PostgreSQL migration and integration verification pending)
+- [x] P7 Booking engine (API/CI complete; PostgreSQL migration and concurrency verification pending)
 - [ ] P8 Challenges and open challenges
 - [ ] P9 Matches and rosters
 - [ ] P10 Referee operations and live match
 - [ ] P11 Statistics, points, rankings, awards
 - [ ] P12 Notifications
 - [ ] P13 Admin dashboard
-- [ ] P14 Payments (only after approval)
+- [ ] P14 Payments (approved electronic-only scope; implementation blocked pending provider/legal readiness)
 - [ ] P15 QA, security, deployment readiness
 
 ## Change log
 
+- 2026-11-30: Implemented P7 atomic booking endpoints, requester-scoped idempotency, captain-only team reservations, server-side price snapshots, three-hour payment holds, reviewer-gated confirmation, cancellation, access-controlled history, and database status auditing. `npm run ci` passed (27 tests passed, 8 PostgreSQL tests skipped); migration and concurrency behavior remain unverified without `TEST_DATABASE_URL`. P7 excludes cash-at-field and payment processing.
+- 2026-11-30: P6 field onboarding, owner permissions, field profiles/prices, weekly schedules, closures, and on-demand UTC slot generation/availability implemented. `npm run ci` passed (25 tests passed, 7 PostgreSQL tests skipped); migration/persistence verification remains pending without `TEST_DATABASE_URL`. Online payments were not implemented.
 - 2026-11-30: Initial documentation baseline created.
 - 2026-11-30: P0 product-decision register and proposed MVP release-gate sequence documented; owner approvals remain pending and no application features were implemented.
 - 2026-11-30: P1 npm workspace and architecture skeleton completed; clean install, CI checks/builds, Expo compatibility check, and API health smoke test passed.

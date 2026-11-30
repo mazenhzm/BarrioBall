@@ -63,6 +63,14 @@ const tests = spawnSync(
       workspaceRoot,
       'tests/team-management-database.integration.test.mjs',
     ),
+    resolve(
+      workspaceRoot,
+      'tests/field-availability-database.integration.test.mjs',
+    ),
+    resolve(
+      workspaceRoot,
+      'tests/booking-engine-database.integration.test.mjs',
+    ),
   ],
   {
     cwd: workspaceRoot,

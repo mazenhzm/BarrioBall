@@ -18,6 +18,15 @@ Match duration means total scheduled elapsed time. Each approved format uses one
 
 The match roster remains editable until match start, then locks. Emergency changes after the lock require an authorized override and an audit entry (owner approval: 2026-11-30).
 
+## Fields and availability
+- Field registration requires a contact-verified account. Registration grants `FIELD_OWNER` and creates a `PENDING` field; only `PLATFORM_ADMIN` can activate, suspend, or archive it. An archived field cannot be reactivated.
+- Only active fields and active format/price rows are public. An active field must have at least one priced supported format and one weekly schedule window.
+- A field owner can manage only their own field profile, formats/prices, weekly schedule, and closures. Suspended or archived fields cannot be modified by their owner.
+- Weekly windows use Asia/Aden local dates and 24-hour wall-clock times; weekday 0 is Sunday. Multiple non-overlapping windows may be set for a weekday.
+- Every generated slot matches the approved 90-minute duration for all six formats and must fit fully within a schedule window. Slot start times advance by the format duration from each window's opening time.
+- Closure and generated-slot timestamps are stored as UTC instants. Closure requests require explicit timezone offsets; a closure overlapping a reserved slot is rejected.
+- Availability generation snapshots the field's current positive YER price in minor units. Existing generated slots retain their snapshot when listed pricing changes. No online-payment workflow is part of P6.
+
 ## Match roster
 - Every match has two sides.
 - Match roster is a snapshot of participants and their represented side.
@@ -48,6 +57,10 @@ The match roster remains editable until match start, then locks. Emergency chang
 ## Booking
 - Server is authoritative for availability, pricing, and status.
 - A booking awaiting electronic payment is HELD for up to three hours. Successful payment changes it to CONFIRMED; if payment is not completed within three hours, it becomes EXPIRED and the slot is available again (owner decision: 2026-11-30).
+- P7 booking requests accept only a slot and optional team plus an `Idempotency-Key`; the server creates HELD status and snapshots the slot price. Clients cannot supply a booking status, price, currency, or payment method.
+- Only the active team captain can create a booking for a team (P7 scope); this narrows the earlier general vice-captain booking permission for field reservations.
+- A `FINANCE_REVIEWER` or `PLATFORM_ADMIN` confirms a held booking only after independently verifying electronic payment. P7 does not implement payment intents, checkout, provider calls, or refunds.
+- Booking creation is idempotent per requester/key. A database status-history trigger records creation and status transitions; system expiry events have no user actor.
 - Every available booking slot is 90 minutes. When a match is linked to a booking, the FieldSlot is authoritative for field, format, start, and end; the match uses the same field and format and starts at the slot start.
 - No overlapping active booking. REQUESTED, HELD, and CONFIRMED reservations block overlapping availability. NO_SHOW blocks only until the slot ends; retain its historical status afterward.
 - Booking transitions: REQUESTED → HELD, CONFIRMED, CANCELLED, or EXPIRED; HELD → CONFIRMED, CANCELLED, or EXPIRED; CONFIRMED → CANCELLED, COMPLETED, or NO_SHOW. CANCELLED, COMPLETED, NO_SHOW, and EXPIRED are terminal.
@@ -55,7 +68,7 @@ The match roster remains editable until match start, then locks. Emergency chang
 - Booking cancellation is allowed up to 24 hours before the reserved slot starts, with a full refund for a permitted customer cancellation. There is no grace period after slot start. The field owner/manager records a no-show based on direct confirmation that the customer did not attend; prepaid no-show bookings are not refunded, and the slot remains reserved until its scheduled end (owner approval: 2026-11-30).
 - NO_SHOW cancels a linked SCHEDULED or READY match. If the match is LIVE, its status remains LIVE; a COMPLETED match remains terminal.
 - A linked booking must be CONFIRMED before its match can become LIVE. CANCELLED and EXPIRED booking changes do not otherwise propagate to match status.
-- Only captain or authorized team delegate can book for a team.
+- Only the active team captain can book for a team field slot.
 - Field owner cannot edit a slot already reserved without cancellation workflow.
 
 Match transitions are SCHEDULED → READY or CANCELLED; READY → LIVE or CANCELLED; LIVE → COMPLETED. COMPLETED and CANCELLED are terminal. A match cannot be cancelled after it starts.

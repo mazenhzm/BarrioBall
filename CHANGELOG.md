@@ -2,6 +2,8 @@
 
 ## 2026-11-30
 
+- Implemented P7 atomic booking endpoints, requester-scoped idempotency, captain-only team reservations, server-side price snapshots, three-hour payment holds, reviewer-gated confirmation, cancellation, access-controlled history, and database status auditing. `npm run ci` passed with 27 tests passing and 8 PostgreSQL tests skipped; the migration and concurrency test remain unverified without `TEST_DATABASE_URL`. P7 excludes cash-at-field and payment processing.
+- Implemented P6 field-owner onboarding/status verification, an admin review queue, owner-scoped field profiles, supported formats and YER prices, weekly Asia/Aden schedules, UTC closures, and on-demand slot/availability generation with price snapshots. `npm run ci` passed with 25 tests passing and 7 PostgreSQL tests skipped; the migration and database integration remain unverified because `TEST_DATABASE_URL` is unset. Online payments were not implemented.
 - Implemented P5 team and membership APIs, transactional role/request workflows, archive-preserving membership behavior, and Arabic RTL mobile team browsing/management. `npm run ci` passed with 20 tests passing and 6 PostgreSQL tests skipped; the P5 migration and concurrency cases remain unverified without `TEST_DATABASE_URL`.
 - Recorded the owner's P5 decision that team archiving preserves active memberships and counts them toward the five-team limit.
 - Added the P0 product decision register and recorded unresolved decisions as PROPOSED or BLOCKED; no owner approval was inferred.
